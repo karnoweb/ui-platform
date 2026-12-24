@@ -50,4 +50,16 @@ final class VariantRegistry
                 && ($scope === null || $item->scope === $scope)
         );
     }
+
+    /** @return array<string, VariantDefinition> */
+    public function forTheme(?string $themeKey, string $scope, ?string $type = null): array
+    {
+        return array_filter(
+            $this->items,
+            static fn (VariantDefinition $item): bool =>
+                $item->themeKey === $themeKey
+                && $item->scope === $scope
+                && ($type === null || $item->type === $type)
+        );
+    }
 }

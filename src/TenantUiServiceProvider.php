@@ -35,6 +35,10 @@ final class TenantUiServiceProvider extends ServiceProvider
         $this->app->singleton(Services\RuntimeCache::class);
         $this->app->singleton(Services\RouteCacheService::class);
         $this->app->singleton(ModuleResolverGate::class);
+        $this->app->singleton(Services\ThemeLineageService::class);
+        $this->app->singleton(Services\VariantCompatibilityChecks::class);
+        $this->app->singleton(Services\VariantResolver::class);
+        $this->app->singleton(Services\ThemeMigrationService::class);
         $this->app->scoped(RenderDataMemoizer::class);
 
         $this->bindConfiguredContract(

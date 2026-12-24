@@ -38,6 +38,32 @@ final class TestDefinitionsServiceProvider extends ServiceProvider
             bladeLayout: 'website.themes.boxed.master',
         ));
 
+        $themes->register(new ThemeDefinition(
+            key: 'core',
+            label: 'Core',
+            layout: 'full-width',
+            capabilities: ['storefront'],
+            bladeLayout: 'website.themes.core.master',
+        ));
+
+        $themes->register(new ThemeDefinition(
+            key: 'modern-child',
+            label: 'Modern Child',
+            layout: 'full-width',
+            capabilities: ['storefront', 'modern-child'],
+            bladeLayout: 'website.themes.modern-child.master',
+            parent: 'core',
+        ));
+
+        $themes->register(new ThemeDefinition(
+            key: 'modern-grandchild',
+            label: 'Modern Grandchild',
+            layout: 'full-width',
+            capabilities: ['storefront', 'modern-grandchild'],
+            bladeLayout: 'website.themes.modern-grandchild.master',
+            parent: 'modern-child',
+        ));
+
         foreach ([
             ['header-default', 'header', VariantDefinition::SCOPE_GLOBAL, []],
             ['header-1', 'header', VariantDefinition::SCOPE_GLOBAL, []],

@@ -2,6 +2,21 @@
 
 [← فهرست Blade](README.md)
 
+## White-label با parent
+
+به‌جای کپی همه Variantها:
+
+```text
+core → shop → shop-acme
+```
+
+1. `ThemeDefinition` با `parent: 'shop'`
+2. فقط Blade/Variantهای متفاوت (`header`, رنگ در Host)
+3. بقیه typeها از lineage resolve می‌شوند
+4. دو فایل Blade کافی است اگر pattern `web.tenant-ui.{theme}.{type}` روی والد موجود باشد
+
+Vite/CSS همچنان کار Host است.
+
 ## Theme جدید (`minimal`)
 
 ```text

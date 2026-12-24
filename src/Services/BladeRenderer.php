@@ -22,6 +22,7 @@ final readonly class BladeRenderer
         private DataProviderRegistry $providers,
         private Container $container,
         private RenderDataMemoizer $memoizer,
+        private ThemeLineageService $lineage,
     ) {
     }
 
@@ -78,6 +79,64 @@ final readonly class BladeRenderer
         return new HtmlString($html);
     }
 
+    public function resolveViewName(array $runtime, VariantDefinition $variant): string
+    {
+        $candidates = $this->viewCandidates($runtime, $variant);
+
+        foreach ($candidates as $view) {
+            if (View::exists($view)) {
+                return $view;
+            }
+        }
+
+        if ($candidates === []) {
+            throw new TenantUiException(
+                "Variant [{$variant->key}] has no Blade view."
+            );
+        }
+
+        throw new TenantUiException(
+            'Blade view for variant ['.$variant->key.'] does not exist. Tried: '.implode(', ', $candidates).'.'
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function viewCandidates(array $runtime, VariantDefinition $variant): array
+    {
+        $candidates = [];
+
+        if ($variant->bladeView) {
+            $candidates[] = $variant->bladeView;
+        }
+
+        $themeKey = isset($runtime['theme']) ? (string) $runtime['theme'] : null;
+
+        if ($this->lineage->enabled() && $themeKey !== null && $themeKey !== '') {
+            $pattern = (string) config(
+                'tenant-ui.inheritance.view_pattern',
+                'web.tenant-ui.%s.%s'
+            );
+
+            try {
+                foreach ($this->lineage->lineage($themeKey) as $ancestor) {
+                    $candidates[] = sprintf($pattern, $ancestor, $variant->type);
+                }
+            } catch (TenantUiException) {
+                // Fall through to explicit bladeFallback / registered view.
+            }
+        }
+
+        foreach ((array) ($variant->meta['bladeFallback'] ?? []) as $fallback) {
+            if (is_string($fallback) && $fallback !== '') {
+                $candidates[] = $fallback;
+            }
+        }
+
+        return array_values(array_unique($candidates));
+    }
+
     private function renderVariant(
         array $runtime,
         VariantDefinition $variant,
@@ -86,17 +145,7 @@ final readonly class BladeRenderer
         ?array $section,
         array $extra,
     ): string {
-        if (! $variant->bladeView) {
-            throw new TenantUiException(
-                "Variant [{$variant->key}] has no Blade view."
-            );
-        }
-
-        if (! View::exists($variant->bladeView)) {
-            throw new TenantUiException(
-                "Blade view [{$variant->bladeView}] does not exist."
-            );
-        }
+        $viewName = $this->resolveViewName($runtime, $variant);
 
         $providerClass = $this->providers->get(
             $variant->scope,
@@ -143,7 +192,7 @@ final readonly class BladeRenderer
             );
         }
 
-        return View::make($variant->bladeView, [
+        return View::make($viewName, [
             'config' => $config,
             'content' => $content,
             'data' => $data,

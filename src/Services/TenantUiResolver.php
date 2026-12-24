@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KarnoWeb\TenantUi\Services;
 
+use KarnoWeb\TenantUi\Definitions\PresetDefinition;
 use KarnoWeb\TenantUi\Definitions\VariantDefinition;
 use KarnoWeb\TenantUi\Exceptions\TenantUiException;
 use KarnoWeb\TenantUi\Models\TenantUiConfig;
@@ -37,7 +38,7 @@ final readonly class TenantUiResolver
                 );
             }
 
-            $presetComponents = $preset->components;
+            $presetComponents = $this->mergedPresetComponents($preset);
         }
 
         $defaults = array_filter(
@@ -84,5 +85,45 @@ final readonly class TenantUiResolver
             'preset' => $config->preset_key,
             'components' => $resolved,
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function mergedPresetComponents(PresetDefinition $preset): array
+    {
+        $merged = [];
+        $visited = [];
+        $current = $preset;
+
+        while ($current !== null) {
+            if (isset($visited[$current->key])) {
+                throw new TenantUiException(
+                    "Preset lineage cycle detected at [{$current->key}]."
+                );
+            }
+
+            $visited[$current->key] = true;
+
+            foreach ($current->components as $type => $variantKey) {
+                if (! isset($merged[$type]) && $variantKey !== null && $variantKey !== '') {
+                    $merged[$type] = $variantKey;
+                }
+            }
+
+            if ($current->parentPreset === null) {
+                break;
+            }
+
+            if (! $this->presets->has($current->parentPreset)) {
+                throw new TenantUiException(
+                    "Preset [{$current->key}] parent preset [{$current->parentPreset}] is not registered."
+                );
+            }
+
+            $current = $this->presets->get($current->parentPreset);
+        }
+
+        return $merged;
     }
 }

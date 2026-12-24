@@ -13,6 +13,7 @@ final readonly class ThemeDefinition
         public array $capabilities = [],
         public ?string $bladeLayout = null,
         public array $meta = [],
+        public ?string $parent = null,
     ) {
     }
 }

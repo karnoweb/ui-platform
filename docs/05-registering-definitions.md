@@ -18,7 +18,48 @@ $themes->register(new ThemeDefinition(
     bladeLayout: 'website.themes.modern.master',
     meta: ['preview_image' => '/images/themes/modern.jpg'],
 ));
+
+$themes->register(new ThemeDefinition(
+    key: 'core',
+    label: 'Core',
+    layout: 'full-width',
+    capabilities: ['storefront'],
+    bladeLayout: 'layouts.web',
+));
+
+$themes->register(new ThemeDefinition(
+    key: 'karnoone',
+    label: 'Karnoone',
+    layout: 'full-width',
+    capabilities: ['storefront', 'karnoone'],
+    bladeLayout: 'layouts.web',
+    parent: 'core',
+));
+
+$themes->register(new ThemeDefinition(
+    key: 'x-brand',
+    label: 'X Brand',
+    layout: 'full-width',
+    capabilities: ['storefront', 'x-brand'],
+    bladeLayout: 'layouts.web',
+    parent: 'karnoone',
+));
 ```
+
+تم فرزند فقط overrideها را register کند:
+
+```php
+$variants->register(new VariantDefinition(
+    key: 'header-x-brand',
+    type: 'header',
+    scope: VariantDefinition::SCOPE_GLOBAL,
+    label: 'Header X Brand',
+    bladeView: 'web.tenant-ui.x-brand.header',
+    themeKey: 'x-brand',
+));
+```
+
+`products` / `footer` اگر روی `karnoone` یا `core` باشند برای `x-brand` resolve می‌شوند.
 
 ## Global Variant
 
@@ -94,8 +135,11 @@ $presets->register(new PresetDefinition(
         'product-card' => 'product-card-4',
     ],
     supportedThemes: ['modern'],
+    parentPreset: null,
 ));
 ```
+
+Preset فرزند می‌تواند فقط slotهای override را بگذارد و بقیه را از `parentPreset` بگیرد.
 
 ## Page Type
 

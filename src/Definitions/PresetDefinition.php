@@ -12,6 +12,7 @@ final readonly class PresetDefinition
         public array $components,
         public array $supportedThemes = [],
         public array $meta = [],
+        public ?string $parentPreset = null,
     ) {
     }
 }

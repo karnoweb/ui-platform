@@ -25,6 +25,8 @@ $variants = $catalog->variantsFor(
 );
 ```
 
+هر آیتم علاوه بر فیلدهای قبلی `owner_theme`، `inherited_from`، `theme_key` و در صورت تعیین `type` مقدار `is_effective` دارد. `catalog()->effectiveFor(...)` Variant مؤثر را برمی‌گرداند.
+
 Catalog خودش فیلتر می‌کند:
 
 - Module disabled

@@ -46,4 +46,14 @@ return [
         'modules' => null,
         'locale' => null,
     ],
+
+    'inheritance' => [
+        'enabled' => (bool) env('TENANT_UI_INHERITANCE', true),
+        'max_depth' => 5,
+        'merge_capabilities' => true,
+        'merge_blade_layout' => false,
+        'view_pattern' => 'web.tenant-ui.%s.%s',
+        'strict_published_variants' => false,
+        'auto_remap_on_global_publish' => false,
+    ],
 ];

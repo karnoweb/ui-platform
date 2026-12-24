@@ -74,6 +74,20 @@ php artisan migrate
 ],
 ```
 
+### Inheritance
+
+```php
+'inheritance' => [
+    'enabled' => true,
+    'max_depth' => 5,
+    'merge_capabilities' => true,
+    'merge_blade_layout' => false,
+    'view_pattern' => 'web.tenant-ui.%s.%s',
+    'strict_published_variants' => false,
+    'auto_remap_on_global_publish' => false,
+],
+```
+
 ### Resolvers
 
 ```php

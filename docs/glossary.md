@@ -6,6 +6,10 @@
 | --- | --- |
 | **Tenant** | مستاجر SaaS؛ `tenant_key` string در تمام جداول UI |
 | **Theme** | زبان طراحی: layout، capabilities، Blade master layout |
+| **lineage** | زنجیره تم از فرزند تا ریشه از روی `parent` |
+| **effective variant** | Variant مؤثر برای یک تم/type پس از resolve ارث‌بری |
+| **override** | تعریف Variant مخصوص همان تم که والد را کنار می‌زند |
+| **strict_published_variants** | اگر true باشد فقط Variant همان themeKey در publish/runtime alias نمی‌شود |
 | **Variant** | نسخه قابل انتخاب یک component (global یا section) |
 | **Preset** | bundle پیش‌فرض variantهای global برای یک سبک فروشگاه |
 | **Page Type** | schema مجاز sectionها (min/max per type) |

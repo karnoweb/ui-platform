@@ -6,16 +6,15 @@ namespace KarnoWeb\TenantUi\Services;
 
 use KarnoWeb\TenantUi\Definitions\VariantDefinition;
 use KarnoWeb\TenantUi\Exceptions\CompatibilityException;
-use KarnoWeb\TenantUi\Registries\ThemeRegistry;
 use KarnoWeb\TenantUi\Registries\VariantRegistry;
-use KarnoWeb\TenantUi\Support\ModuleResolverGate;
 
 final readonly class CompatibilityService
 {
     public function __construct(
-        private ThemeRegistry $themes,
         private VariantRegistry $variants,
-        private ModuleResolverGate $modules,
+        private VariantCompatibilityChecks $checks,
+        private ThemeLineageService $lineage,
+        private VariantResolver $resolver,
     ) {
     }
 
@@ -27,67 +26,77 @@ final readonly class CompatibilityService
         string $expectedType,
         ?string $pageType = null,
     ): VariantDefinition {
-        $theme = $this->themes->get($themeKey);
         $variant = $this->variants->get($variantKey);
 
-        if ($variant->status === VariantDefinition::STATUS_DISABLED) {
-            throw new CompatibilityException(
-                "Variant [{$variantKey}] is disabled."
-            );
+        $this->checks->assert(
+            $tenantKey,
+            $themeKey,
+            $variant,
+            $expectedScope,
+            $expectedType,
+            $pageType,
+        );
+
+        if ($this->isDirectlyOwnedOrLegacy($themeKey, $variant)) {
+            return $variant;
         }
 
-        if ($variant->scope !== $expectedScope) {
-            throw new CompatibilityException(
-                "Variant [{$variantKey}] must have scope [{$expectedScope}]."
+        try {
+            $this->resolver->assertInheritedVariantAllowed(
+                $tenantKey,
+                $themeKey,
+                $variant,
+                $expectedScope,
+                $expectedType,
+                $pageType,
             );
-        }
-
-        if ($variant->type !== $expectedType) {
-            throw new CompatibilityException(
-                "Variant [{$variantKey}] belongs to type [{$variant->type}], not [{$expectedType}]."
-            );
-        }
-
-        if (
-            $pageType !== null
-            && $variant->allowedPageTypes !== []
-            && ! in_array($pageType, $variant->allowedPageTypes, true)
-        ) {
-            throw new CompatibilityException(
-                "Variant [{$variantKey}] is not allowed on page type [{$pageType}]."
-            );
-        }
-
-        foreach ($variant->requiresModules as $module) {
-            if (! $this->modules->enabled($tenantKey, $module)) {
+        } catch (CompatibilityException $exception) {
+            if (
+                ! $this->lineage->enabled()
+                || (bool) config('tenant-ui.inheritance.strict_published_variants', false)
+            ) {
                 throw new CompatibilityException(
-                    "Variant [{$variantKey}] requires module [{$module}]."
+                    "Variant [{$variantKey}] is not compatible with theme [{$themeKey}]."
                 );
             }
-        }
 
-        if (
-            $variant->supportedLayouts !== []
-            && ! in_array($theme->layout, $variant->supportedLayouts, true)
-        ) {
-            throw new CompatibilityException(
-                "Variant [{$variantKey}] does not support layout [{$theme->layout}]."
-            );
-        }
-
-        foreach ($variant->requiredThemeCapabilities as $capability) {
-            if (! in_array($capability, $theme->capabilities, true)) {
-                throw new CompatibilityException(
-                    "Variant [{$variantKey}] requires theme capability [{$capability}]."
-                );
-            }
+            throw $exception;
         }
 
         return $variant;
     }
 
+    public function assertVariantForTheme(
+        string $tenantKey,
+        string $themeKey,
+        string $variantKey,
+        string $expectedScope,
+        string $expectedType,
+        ?string $pageType = null,
+    ): VariantDefinition {
+        return $this->assertVariant(
+            $tenantKey,
+            $themeKey,
+            $variantKey,
+            $expectedScope,
+            $expectedType,
+            $pageType,
+        );
+    }
+
     public function isSelectable(VariantDefinition $variant): bool
     {
         return $variant->status === VariantDefinition::STATUS_ACTIVE;
+    }
+
+    private function isDirectlyOwnedOrLegacy(
+        string $themeKey,
+        VariantDefinition $variant,
+    ): bool {
+        if ($variant->themeKey === null) {
+            return true;
+        }
+
+        return $variant->themeKey === $themeKey;
     }
 }

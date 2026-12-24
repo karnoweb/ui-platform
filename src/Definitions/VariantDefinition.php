@@ -30,6 +30,8 @@ final readonly class VariantDefinition
         public array $translationFields = [],
         public string $status = self::STATUS_ACTIVE,
         public array $meta = [],
+        public ?string $themeKey = null,
+        public bool $inherits = true,
     ) {
         if (! in_array($scope, [self::SCOPE_GLOBAL, self::SCOPE_SECTION], true)) {
             throw new InvalidArgumentException("Invalid variant scope [{$scope}].");

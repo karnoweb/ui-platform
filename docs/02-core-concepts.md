@@ -13,6 +13,26 @@ modern | boxed | minimal
 - در `ThemeDefinition` ثبت می‌شود (کد، نه DB).
 - Module یا ترتیب Section را کنترل **نمی‌کند**.
 - Variantها می‌توانند `requiredThemeCapabilities` داشته باشند.
+- `parent` اختیاری است؛ تم فرزند فقط تفاوت‌ها را تعریف می‌کند و بقیه از زنجیرهٔ lineage resolve می‌شود.
+
+## Theme Inheritance
+
+زنجیره از child به root: `x-brand` → `karnoone` → `core`.
+
+| مفهوم | معنی |
+| --- | --- |
+| **lineage** | فهرست تم از فرزند تا ریشه |
+| **effective variant** | نزدیک‌ترین Variant سازگار برای `(theme, scope, type)` |
+| **override** | Variant با `themeKey` همان تم برای همان type |
+| **legacy variant** | `themeKey = null`؛ سازگاری با capability مثل قبل |
+
+تصمیم‌های ثابت:
+
+- مالکیت Variant مدل A است: `themeKey` + `inherits` (پیش‌فرض `true`).
+- `effectiveCapabilities` در صورت `merge_capabilities` اتحاد capability از ریشه تا فرزند است.
+- layout از خود تم فرزند خوانده می‌شود؛ `bladeLayout` فقط اگر `merge_blade_layout` روشن باشد از والد پر می‌شود.
+- کلید published همان Variant واقعی است. اگر `strict_published_variants = false` (پیش‌فرض)، Variant والد تا وقتی فرزند override ندارد alias معتبر است.
+- فیلد `inherits` روی `ThemeDefinition` رزرو آینده است؛ lineage فقط از `parent` ساخته می‌شود.
 
 ## Variant
 

@@ -16,6 +16,7 @@ final readonly class TenantUiPublisher
         private TenantUiResolver $resolver,
         private PublishedReleaseValidator $releaseValidator,
         private RuntimeCache $cache,
+        private ThemeMigrationService $migration,
     ) {
     }
 
@@ -31,6 +32,13 @@ final readonly class TenantUiPublisher
                 ->firstOrFail();
 
             $payload = $this->resolver->resolve($config);
+
+            if ((bool) config('tenant-ui.inheritance.auto_remap_on_global_publish', false)) {
+                $this->migration->remapDraftPagesForThemeChange(
+                    $tenantKey,
+                    (string) $payload['theme'],
+                );
+            }
 
             $this->releaseValidator->assertGlobalPublishCompatible(
                 $tenantKey,

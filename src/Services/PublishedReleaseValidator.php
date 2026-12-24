@@ -14,6 +14,7 @@ final readonly class PublishedReleaseValidator
 {
     public function __construct(
         private CompatibilityService $compatibility,
+        private ThemeMigrationService $migration,
     ) {
     }
 
@@ -38,8 +39,9 @@ final readonly class PublishedReleaseValidator
             }
 
             $pageIssues = [];
+            $sections = $version->payload['sections'] ?? [];
 
-            foreach ($version->payload['sections'] ?? [] as $section) {
+            foreach ($sections as $section) {
                 try {
                     $this->compatibility->assertVariant(
                         tenantKey: $tenantKey,
@@ -60,9 +62,27 @@ final readonly class PublishedReleaseValidator
             }
 
             if ($pageIssues !== []) {
+                $suggestions = [];
+
+                foreach ($this->migration->proposeSectionVariantMap(
+                    $tenantKey,
+                    $themeKey,
+                    $sections,
+                    $page->type,
+                ) as $row) {
+                    if ($row['changed'] || $row['suggested_variant'] === null) {
+                        $suggestions[] = [
+                            'type' => $row['type'],
+                            'variant' => $row['variant'],
+                            'suggested_variant' => $row['suggested_variant'],
+                        ];
+                    }
+                }
+
                 $issuesByPage[] = [
                     'page_key' => $page->page_key,
                     'issues' => $pageIssues,
+                    'suggestions' => $suggestions,
                 ];
             }
         }

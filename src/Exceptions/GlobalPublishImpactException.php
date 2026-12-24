@@ -7,7 +7,7 @@ namespace KarnoWeb\TenantUi\Exceptions;
 final class GlobalPublishImpactException extends TenantUiException
 {
     /**
-     * @param  list<array{page_key: string, issues: list<string>}>  $pages
+     * @param  list<array{page_key: string, issues: list<string>, suggestions?: list<array{type: string, variant: string, suggested_variant: ?string}>}>  $pages
      */
     public function __construct(
         string $message,

@@ -8,8 +8,11 @@
 
 - Variant status
 - Page type rules
-- Theme layout/capabilities
+- Theme layout / effective capabilities (با merge در lineage)
+- مالکیت `themeKey` و alias ارث‌بری تا وقتی فرزند همان type را override نکرده
 - `ModuleResolverGate` → modules enabled
+
+اگر Module روی تم فرزند خاموش باشد، Variant والد که همان Module را لازم دارد رد می‌شود.
 
 بدون `ModuleResolverContract` → `ConfigurationException` (fail-closed).
 
@@ -25,6 +28,8 @@
 `PublishedReleaseValidator` تمام pageهای `published_version_id NOT NULL` را با theme جدید compile/validate می‌کند.
 
 فقط `CompatibilityException` catch می‌شود — خطای DB/programming propagate.
+
+اگر تم عوض شود و Section ناسازگار باشد، `GlobalPublishImpactException` علاوه بر `issues` فیلد `suggestions` با `suggested_variant` از resolver دارد. Snapshot منتشرشده عوض نمی‌شود مگر Page دوباره publish شود. `inheritance.auto_remap_on_global_publish` فقط draft sectionها را remap می‌کند (پیش‌فرض `false`).
 
 ## Module Impact Analyzer
 
